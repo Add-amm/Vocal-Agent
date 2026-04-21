@@ -1,0 +1,122 @@
+# =============================================================================
+#  Vocal Agent — Docker Compose unifié
+#  Services: voice-agent (Python), auth-service (Node), notification-service (Node),
+#            mysql, redis
+# =============================================================================
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # 1. Agent vocal IA — FastAPI / Python (port 8000)
+  # ---------------------------------------------------------------------------
+  voice-agent:
+    build:
+      context: ./backend-agent
+      dockerfile: Dockerfile
+    container_name: voice-agent
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend-agent/.env           # <-- colle ton .env ici
+    environment:
+      - REDIS_URL=redis://redis:6379
+    volumes:
+      - agent-audio-input:/app/audio_input
+      - agent-audio-output:/app/audio_output
+      - agent-data:/app/data
+      # Colle credentials.json + token.pickle dans backend-agent/ et ils seront montés :
+      - ./backend-agent/credentials.json:/app/credentials.json:ro
+      - ./backend-agent/token.pickle:/app/token.pickle:ro
+    depends_on:
+      - medplus-redis
+    restart: unless-stopped
+    networks:
+      - vocal-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ---------------------------------------------------------------------------
+  # 2. Auth Service — Express / Node.js (port 3000)
+  # ---------------------------------------------------------------------------
+  auth-services:
+    build:
+      context: ./backend-services/services/auth-service
+    container_name: auth-services
+    command: ["sh", "/app/start.sh"]
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./backend-services/.env
+    depends_on:
+      - mysql
+      - medplus-redis
+    restart: always
+    networks:
+      - vocal-net
+
+  # ---------------------------------------------------------------------------
+  # 3. Notification Service — Express / Node.js (port 4000)
+  # ---------------------------------------------------------------------------
+  notifications-service:
+    build:
+      context: ./backend-services/services/notification-service
+    container_name: notifications-service
+    command: ["npm", "start"]
+    ports:
+      - "4000:4000"
+    env_file:
+      - ./backend-services/.env
+    restart: always
+    networks:
+      - vocal-net
+
+  # ---------------------------------------------------------------------------
+  # 4. MySQL
+  # ---------------------------------------------------------------------------
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-medplus_db}
+      MYSQL_USER: ${MYSQL_USER:-user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-password}
+    ports:
+      - "3306:3306"
+    env_file:
+      - ./backend-services/.env
+    volumes:
+      - medplus-mysql-data:/var/lib/mysql
+    restart: always
+    networks:
+      - vocal-net
+
+  # ---------------------------------------------------------------------------
+  # 5. Redis — partagé entre voice-agent et auth-service
+  # ---------------------------------------------------------------------------
+  medplus-redis:
+    image: redis:7-alpine
+    container_name: medplus-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - medplus-redis-data:/data
+    restart: always
+    networks:
+      - vocal-net
+
+networks:
+  vocal-net:
+    driver: bridge
+
+volumes:
+  medplus-mysql-data:
+  medplus-redis-data:
+  agent-audio-input:
+  agent-audio-output:
+  agent-data:

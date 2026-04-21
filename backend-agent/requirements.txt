@@ -1,0 +1,29 @@
+# Core dependencies
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+
+# Speech recognition + synthese
+speechrecognition==3.10.0
+pyaudio==0.2.11
+edge-tts>=6.1.0
+
+# LLM and AI - On laisse pip gérer les versions
+openai>=1.6.1,<2.0.0
+langchain
+langchain-openai
+
+# Calendar API
+google-api-python-client==2.108.0
+google-auth-httplib2==0.1.1
+google-auth-oauthlib==1.1.0
+
+# Utilities
+python-dotenv==1.0.0
+pydantic==2.5.0
+redis==5.0.1
+pyyaml==6.0.1
+
+# Audio processing
+pydub==0.25.1
+numpy==1.24.3

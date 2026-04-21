@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+.env
+
+# Env files — NE PAS COMMITTER
+backend-agent/.env
+backend-services/.env
+backend-services/services/auth-service/.env
+backend-services/services/notification-service/.env
+
+# Google credentials — NE PAS COMMITTER
+backend-agent/credentials.json
+backend-agent/token.pickle
+
+# Runtime
+backend-agent/audio_input/
+backend-agent/audio_output/
+backend-agent/data/
+
+# Build
+frontend/dist/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

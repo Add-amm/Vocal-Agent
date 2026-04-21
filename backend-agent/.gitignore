@@ -1,0 +1,93 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ===== Environnements virtuels =====
+env/
+venv/
+ENV/
+.env
+.venv/
+.venv
+
+# ===== Secrets et credentials =====
+credentials.json
+token.pickle
+*.pem
+*.key
+
+# ===== Donnees locales (historique patients, sessions) =====
+appointments_history.json
+sessions.db
+*.db
+*.sqlite
+*.sqlite3
+
+# ===== Fichiers audio generes =====
+audio_input/
+audio_output/
+*.wav
+*.mp3
+*.ogg
+*.m4a
+
+# ===== Binaires externes (NE PAS PUSH SUR GITHUB) =====
+ffmpeg-*/
+ffmpeg*.zip
+ffmpeg*.exe
+*.exe
+*.dll
+
+# ===== IDE / Editeurs =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+
+# ===== Logs =====
+logs/
+*.log
+
+# ===== Tests =====
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# ===== Docker (secrets locaux) =====
+docker/credentials.json
+docker/token.pickle
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ===== Fichiers temporaires =====
+*.tmp
+*.bak
+*.orig
